@@ -1,0 +1,41 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: ai-service
+spec:
+  hosts:
+    - ai-service.ns-ai.svc.cluster.local
+  gateways:
+    - mesh
+  http:
+    - match:
+        - uri:
+            prefix: /api/v1/completions
+        - uri:
+            prefix: /api/v1/embeddings
+      timeout: 120s
+      retries:
+        attempts: 2
+        perTryTimeout: 60s
+        retryOn: connect-failure,refused-stream,unavailable,retriable-status-codes
+      route:
+        - destination:
+            host: ai-service.ns-ai.svc.cluster.local
+            port:
+              number: 8080
+          weight: 100
+      mirror:
+        host: ai-service-shadow.ns-ai.svc.cluster.local
+        port:
+          number: 8080
+      mirrorPercentage:
+        value: 5.0
+    - match:
+        - uri:
+            prefix: /api/v1/stream
+      timeout: 0s
+      route:
+        - destination:
+            host: ai-service.ns-ai.svc.cluster.local
+            port:
+              number: 8080

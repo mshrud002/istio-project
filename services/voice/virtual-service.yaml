@@ -1,0 +1,38 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: voice
+spec:
+  hosts:
+    - voice-service.ns-voice.svc.cluster.local
+  gateways:
+    - mesh
+  http:
+    - match:
+        - uri:
+            prefix: /api/v1/tts
+        - uri:
+            prefix: /api/v1/asr
+      timeout: 60s
+      retries:
+        attempts: 3
+        perTryTimeout: 20s
+        retryOn: connect-failure,refused-stream,unavailable
+      route:
+        - destination:
+            host: voice-service.ns-voice.svc.cluster.local
+            port:
+              number: 8080
+      fault:
+        abort:
+          percentage:
+            value: 0.1
+          httpStatus: 503
+    - match:
+        - uri:
+            prefix: /health
+      route:
+        - destination:
+            host: voice-service.ns-voice.svc.cluster.local
+            port:
+              number: 8080

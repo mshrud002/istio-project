@@ -1,0 +1,40 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: chat
+spec:
+  hosts:
+    - "chat.example.com"
+  gateways:
+    - istio-system/ingress-gateway
+    - mesh
+  http:
+    - match:
+        - uri:
+            prefix: /api/v1/messages
+        - uri:
+            prefix: /api/v1/conversations
+      timeout: 30s
+      retries:
+        attempts: 3
+        perTryTimeout: 10s
+        retryOn: connect-failure,refused-stream,unavailable
+      route:
+        - destination:
+            host: chat-service.ns-chat.svc.cluster.local
+            port:
+              number: 8080
+          weight: 90
+        - destination:
+            host: chat-service-v2.ns-chat.svc.cluster.local
+            port:
+              number: 8080
+          weight: 10
+    - match:
+        - uri:
+            prefix: /ws
+      route:
+        - destination:
+            host: chat-service.ns-chat.svc.cluster.local
+            port:
+              number: 8080

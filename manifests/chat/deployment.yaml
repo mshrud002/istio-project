@@ -1,0 +1,122 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat-service
+  namespace: ns-chat
+  labels:
+    app: chat-service
+    version: v1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: chat-service
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: chat-service
+        version: v1
+    spec:
+      containers:
+        - name: chat
+          image: gcr.io/google-samples/hello-app:1.0
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chat-service
+  namespace: ns-chat
+  labels:
+    app: chat-service
+spec:
+  selector:
+    app: chat-service
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat-service-v2
+  namespace: ns-chat
+  labels:
+    app: chat-service
+    version: v2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chat-service
+      version: v2
+  template:
+    metadata:
+      labels:
+        app: chat-service
+        version: v2
+    spec:
+      containers:
+        - name: chat
+          image: gcr.io/google-samples/hello-app:2.0
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chat-service-v2
+  namespace: ns-chat
+  labels:
+    app: chat-service
+spec:
+  selector:
+    app: chat-service
+    version: v2
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

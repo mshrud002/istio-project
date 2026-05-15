@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: istio-dataplane
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels:
+      app: istio-proxy
+  endpoints:
+    - port: http-envoy-prom
+      interval: 15s
+      path: /stats/prometheus
+  namespaceSelector:
+    any: true

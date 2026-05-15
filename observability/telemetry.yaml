@@ -1,0 +1,31 @@
+apiVersion: telemetry.istio.io/v1alpha1
+kind: Telemetry
+metadata:
+  name: mesh-wide
+  namespace: istio-system
+spec:
+  accessLogging:
+    - providers:
+        - name: envoy
+      match:
+        mode: CLIENT_AND_SERVER
+  tracing:
+    - providers:
+        - name: zipkin
+      randomSamplingPercentage: 10.0
+      customTags:
+        environment:
+          literal:
+            value: production
+        mesh:
+          literal:
+            value: istio
+  metrics:
+    - providers:
+        - name: prometheus
+      overrides:
+        - match:
+            mode: CLIENT_AND_SERVER
+          tagOverrides:
+            response_code:
+              value: "response.code"

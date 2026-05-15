@@ -1,0 +1,16 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: global-timeout-policy
+spec:
+  hosts:
+    - "*.svc.cluster.local"
+  http:
+    - timeout: 30s
+      retries:
+        attempts: 2
+        perTryTimeout: 15s
+        retryOn: connect-failure,refused-stream,unavailable
+      route:
+        - destination:
+            host: placeholder

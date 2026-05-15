@@ -1,0 +1,45 @@
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: chat-allow-internal
+  namespace: ns-chat
+spec:
+  selector:
+    matchLabels:
+      app: chat-service
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/ns-gateway/sa/istio-ingressgateway-service-account
+              - cluster.local/ns/ns-adapter/sa/adapter-service
+      to:
+        - operation:
+            methods: ["GET", "POST"]
+            paths:
+              - "/api/v1/messages*"
+              - "/api/v1/conversations*"
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: ai-allow-internal
+  namespace: ns-ai
+spec:
+  selector:
+    matchLabels:
+      app: ai-service
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/ns-chat/sa/chat-service
+              - cluster.local/ns/ns-voice/sa/voice-service
+      to:
+        - operation:
+            methods: ["POST"]
+            paths:
+              - "/api/v1/completions"
+              - "/api/v1/embeddings"

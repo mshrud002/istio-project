@@ -1,0 +1,35 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: phone
+spec:
+  hosts:
+    - "phone.example.com"
+  gateways:
+    - istio-system/ingress-gateway
+    - mesh
+  http:
+    - match:
+        - uri:
+            prefix: /api/v1/calls
+        - uri:
+            prefix: /api/v1/recordings
+      timeout: 60s
+      retries:
+        attempts: 2
+        perTryTimeout: 30s
+        retryOn: connect-failure,refused-stream,unavailable
+      route:
+        - destination:
+            host: phone-service.ns-phone.svc.cluster.local
+            port:
+              number: 8080
+    - match:
+        - uri:
+            prefix: /rtc
+      timeout: 0s
+      route:
+        - destination:
+            host: phone-service.ns-phone.svc.cluster.local
+            port:
+              number: 8080

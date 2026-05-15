@@ -1,0 +1,15 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: traffic-mirror
+spec:
+  hosts:
+    - chat-service.ns-chat.svc.cluster.local
+  http:
+    - route:
+        - destination:
+            host: chat-service.ns-chat.svc.cluster.local
+      mirror:
+        host: chat-service-v2.ns-chat.svc.cluster.local
+      mirrorPercentage:
+        value: 10.0

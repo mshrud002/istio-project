@@ -1,0 +1,35 @@
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: ai-service
+spec:
+  host: ai-service.ns-ai.svc.cluster.local
+  trafficPolicy:
+    connectionPool:
+      tcp:
+        maxConnections: 200
+        connectTimeout: 10s
+      http:
+        http1MaxPendingRequests: 50
+        http2MaxRequests: 200
+        maxRequestsPerConnection: 10
+    loadBalancer:
+      simple: ROUND_ROBIN
+    circuitBreaker:
+      threshold:
+        maxConnections: 200
+        maxPendingRequests: 50
+        maxRequests: 500
+        maxRetries: 3
+    outlierDetection:
+      consecutiveGatewayErrors: 3
+      interval: 30s
+      baseEjectionTime: 120s
+      maxEjectionPercent: 20
+  subsets:
+    - name: gpu
+      labels:
+        node-type: gpu
+    - name: cpu
+      labels:
+        node-type: cpu

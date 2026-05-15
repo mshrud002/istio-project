@@ -1,0 +1,32 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: adapter
+spec:
+  hosts:
+    - adapter-service.ns-adapter.svc.cluster.local
+  gateways:
+    - mesh
+  http:
+    - match:
+        - uri:
+            prefix: /api/v1/webhook
+      timeout: 10s
+      retries:
+        attempts: 2
+        perTryTimeout: 5s
+        retryOn: connect-failure,refused-stream,unavailable
+      route:
+        - destination:
+            host: adapter-service.ns-adapter.svc.cluster.local
+            port:
+              number: 8080
+    - match:
+        - uri:
+            prefix: /api/v1/sync
+      timeout: 300s
+      route:
+        - destination:
+            host: adapter-service.ns-adapter.svc.cluster.local
+            port:
+              number: 8080

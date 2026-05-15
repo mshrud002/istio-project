@@ -1,0 +1,24 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: chaos-experiment
+spec:
+  hosts:
+    - voice-service.ns-voice.svc.cluster.local
+  http:
+    - match:
+        - headers:
+            x-env:
+              exact: chaos
+      fault:
+        delay:
+          percentage:
+            value: 50.0
+          fixedDelay: 2s
+        abort:
+          percentage:
+            value: 10.0
+          httpStatus: 500
+      route:
+        - destination:
+            host: voice-service.ns-voice.svc.cluster.local

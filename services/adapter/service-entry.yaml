@@ -1,0 +1,53 @@
+apiVersion: networking.istio.io/v1beta1
+kind: ServiceEntry
+metadata:
+  name: external-apis
+spec:
+  hosts:
+    - "api.twilio.com"
+    - "api.openai.com"
+    - "api.stripe.com"
+  ports:
+    - number: 443
+      name: https
+      protocol: TLS
+  resolution: DNS
+  location: MESH_EXTERNAL
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: adapter-egress
+spec:
+  hosts:
+    - "api.twilio.com"
+    - "api.openai.com"
+    - "api.stripe.com"
+  tls:
+    - match:
+        - port: 443
+          sniHosts:
+            - "api.twilio.com"
+      route:
+        - destination:
+            host: "api.twilio.com"
+            port:
+              number: 443
+    - match:
+        - port: 443
+          sniHosts:
+            - "api.openai.com"
+      route:
+        - destination:
+            host: "api.openai.com"
+            port:
+              number: 443
+    - match:
+        - port: 443
+          sniHosts:
+            - "api.stripe.com"
+      route:
+        - destination:
+            host: "api.stripe.com"
+            port:
+              number: 443
